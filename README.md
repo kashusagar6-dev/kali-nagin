@@ -26,9 +26,9 @@
 
 ## 🎬 Video dekho
 
-https://github.com/kashusagar6-dev/kali-nagin/releases/download/v1.0/kali-nagin-reel-v4.mp4
+![Kali Nagin demo video](docs/kali-nagin-reel-v4.mp4)
 
-> Video na chale to [Releases](https://github.com/kashusagar6-dev/kali-nagin/releases/latest) se download karke dekho.
+> Video yahin play hogi. Na chale to [Releases](https://github.com/kashusagar6-dev/kali-nagin/releases/latest) se download karke dekho.
 
 ---
 
