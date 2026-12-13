@@ -1,4 +1,4 @@
-# Kali Nagin - Reel Recreate Tool, for Windows. Installs everything it needs for this user only.
+﻿# Kali Nagin - Reel Recreate Tool, for Windows. Installs everything it needs for this user only.
 # Behtar tareeka: KaliNagin.ps1 chalao (banner + Install/Start menu milega).
 # Seedha install:  powershell -ExecutionPolicy Bypass -File install.ps1
 # Based on Reel-Recreate by Vineet (MIT License).

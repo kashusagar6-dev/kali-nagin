@@ -1,4 +1,4 @@
-# Kali Nagin - Reel Recreate Tool (Windows launcher)
+﻿# Kali Nagin - Reel Recreate Tool (Windows launcher)
 # Chalao:  powershell -ExecutionPolicy Bypass -File KaliNagin.ps1
 # Pehli baar Install aayega, uske baad hamesha Start / Exit.
 
