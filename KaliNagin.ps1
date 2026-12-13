@@ -65,23 +65,49 @@ function Invoke-Install {
     Write-Host ''
     $env:REEL_RECREATE_NO_START = '1'
     $installScript = Join-Path $Here 'install.ps1'
+    if (Test-Path -LiteralPath $Marker) { Remove-Item -LiteralPath $Marker -Force -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath $LogFile) { Remove-Item -LiteralPath $LogFile -Force -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath "$LogFile.err") { Remove-Item -LiteralPath "$LogFile.err" -Force -ErrorAction SilentlyContinue }
     $proc = Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$installScript`"") `
         -RedirectStandardOutput $LogFile -RedirectStandardError "$LogFile.err" -PassThru -NoNewWindow
-    $steps = @('Installer taiyaar ho raha hai', 'Python aur tool download ho raha hai', 'Packages install ho rahe hain', 'FFmpeg setup ho raha hai', 'Aakhri check chal raha hai')
+    $frames = @('|', '/', '-', '\')
     $start = Get-Date
+    $shown = 0.0
+    $frame = 0
     while (-not $proc.HasExited) {
         $elapsed = ((Get-Date) - $start).TotalSeconds
-        $pct = [Math]::Min(95, [int]($elapsed / 2))
-        $step = $steps[[Math]::Min($steps.Count - 1, [int]($pct / 20))]
-        $bar = ('#' * [int]($pct / 5)).PadRight(20, '-')
-        Write-Host -NoNewline ("`r  [$bar] $pct%  $step...        ")
-        Start-Sleep -Milliseconds 500
+        # Log se asli step pehchano
+        $step = 'Installer taiyaar ho raha hai'
+        $floor = 3
+        try {
+            $log = Get-Content -LiteralPath $LogFile -Raw -ErrorAction SilentlyContinue
+            if ($log -match '\[3/3\]') { $step = 'FFmpeg setup ho raha hai'; $floor = 78 }
+            elseif ($log -match '\[2/3\]') { $step = 'Python aur packages install ho rahe hain'; $floor = 35 }
+            elseif ($log -match '\[1/3\]') { $step = 'Installer (uv) aa raha hai'; $floor = 10 }
+        } catch { }
+        # Smooth progress: step ke floor tak tez, phir dheere 95 tak (100 sirf asli khatm par)
+        $target = [Math]::Min(95, $floor + ($elapsed * 0.55))
+        if ($shown -lt $target) { $shown = [Math]::Min($target, $shown + 1.6) }
+        $pct = [int][Math]::Floor($shown)
+        $filled = [int][Math]::Round($pct / 100 * 28)
+        $bar = ('█' * $filled).PadRight(28, '░')
+        $clock = '{0:mm\:ss}' -f ([TimeSpan]::FromSeconds($elapsed))
+        $spin = $frames[$frame % 4]; $frame++
+        $line = "  [$bar] $pct%  $spin  $step...  ($clock)"
+        Write-Host -NoNewline ("`r" + $line.PadRight(110)) -ForegroundColor Green
+        Start-Sleep -Milliseconds 220
         $proc.Refresh()
     }
-    Write-Host -NoNewline "`r                                                              `r"
-    if ($proc.ExitCode -eq 0 -and (Get-Command uv -ErrorAction SilentlyContinue)) {
+    $proc.WaitForExit()
+    Write-Host -NoNewline ("`r" + (' ' * 110) + "`r")
+    # Safalta ke teen saboot: exit code 0, log mein "Install ho gaya", ya marker file.
+    $logText = ''
+    try { $logText = Get-Content -LiteralPath $LogFile -Raw -ErrorAction SilentlyContinue } catch { }
+    $ok = ($proc.ExitCode -eq 0) -or ($logText -match 'Install ho gaya') -or (Test-Path -LiteralPath $Marker)
+    if ($ok) {
         Set-Content -LiteralPath $Marker -Value ($Version + ' ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding ASCII
-        Write-Host '  [####################] 100%  Install ho gaya!' -ForegroundColor Green
+        $bar = '█' * 28
+        Write-Host "  [$bar] 100%  Install ho gaya!" -ForegroundColor Green
         Write-Host ''
         Start-Sleep -Seconds 1
         return $true

@@ -30,7 +30,7 @@
     Assert-Ok 'FFmpeg'
 
     if ($here) {
-        Set-Content -LiteralPath (Join-Path $here '.kali-nagin-installed') -Value (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') -Encoding ASCII
+        Set-Content -LiteralPath (Join-Path $here '.kali-nagin-installed') -Value ('2.0 ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding ASCII
     }
     Write-Host ''
     Write-Host '  Install ho gaya! Agli baar KaliNagin.ps1 chalao, seedha Start aayega.' -ForegroundColor Green
