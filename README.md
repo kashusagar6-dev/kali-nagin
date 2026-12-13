@@ -1,42 +1,150 @@
-# Kali Nagin — Reel Recreate Tool
+<p align="center">
+  <img src="docs/banner.gif" alt="Kali Nagin — Iske naam par mat jana!" width="100%">
+</p>
 
-Instagram/YouTube reel ka link daalo, **editable Premiere Pro template** pao — wahi cuts, wahi text usi time par, asli awaaz. Phir apne clips daal do.
+<h1 align="center">🐍 KALI NAGIN</h1>
 
-- Har shot apni nested sequence, apne video ke liye khaali track
-- Har text asli Premiere text clip — click karo, type karo
-- Apne computer par chalta hai, apni AI key ke saath
-- Loading percentage ke saath, steps: audio, cuts, text, timing, effects, editor file
-- Export buttons: Premiere Pro, After Effects, DaVinci Resolve, CapCut, VN
+<p align="center"><b>Iske naam par mat jana!</b></p>
 
-## Chahiye
-- Windows 10/11 (Mac version included, tested nahi)
-- Premiere Pro 2022 ya naya
-- AI key: Google Gemini (default model `gemini-2.5-flash`), Claude, OpenAI, OpenRouter ya Others
-- Internet (install, reel download, AI ke liye)
+<p align="center">
+  Kisi bhi reel ya video ka link copy karo, yahan paste karo, Enter dabao —<br>
+  Kali Nagin poori reel ko padh lega: har cut, har text, har timing.<br>
+  Phir tumhe milega poora <b>editable template</b> — bas apni video lagao, text badlo, aur tumhari reel ready! 🔥
+</p>
 
-Python/FFmpeg alag se install nahi karna padta.
+<p align="center">
+  <a href="https://www.instagram.com/shanir.ai"><img src="https://img.shields.io/badge/Instagram-@shanir.ai-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram @shanir.ai"></a>
+  <a href="https://www.youtube.com/@JavaGoat9"><img src="https://img.shields.io/badge/YouTube-@JavaGoat9-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube @JavaGoat9"></a>
+  <a href="https://t.me/shaniraii"><img src="https://img.shields.io/badge/Telegram-@shaniraii-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram @shaniraii"></a>
+</p>
 
-## Setup (Windows) — KaliNagin launcher
-1. Upar green **Code** button → **Download ZIP**, phir **Extract All**
-2. Folder kholo, address bar mein `powershell` likhkar Enter
-3. Ye paste karke Enter:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File KaliNagin.ps1
-   ```
-4. **KALI NAGIN** banner aayega. Pehli baar **[1] Install** dabao — saaf screen par percentage ke saath install hoga, faltu logs nahi dikhenge
-5. Install sirf ek baar hoga. Uske baad har baar seedha **[1] Start / [2] Exit** aayega
-6. **Start** dabate hi tool browser mein khulega: `http://127.0.0.1:8080`
-7. Settings mein apni AI key daalo (Gemini key: aistudio.google.com → Get API key), model `gemini-2.5-flash` rakho
-8. Reel link daalo → **Recreate** → template taiyaar → Premiere/VN/CapCut mein kholo
+<p align="center">
+  <a href="https://github.com/kashusagar6-dev/kali-nagin/releases/latest"><img src="https://img.shields.io/badge/⬇_Download-Kali--Nagin.zip-2ea44f?style=for-the-badge" alt="Download"></a>
+</p>
 
-Seedha install karna ho to purana tareeka bhi hai: `powershell -ExecutionPolicy Bypass -File install.ps1`
+---
 
-Mac: Terminal mein folder mein jaakar `sh install.sh`
+## 🎬 Video dekho
 
-## Hamare channels
-- Instagram: [@shanir.ai](https://www.instagram.com/shanir.ai)
-- YouTube: [@JavaGoat9](https://www.youtube.com/@JavaGoat9)
-- Telegram: [@shaniraii](https://t.me/shaniraii)
+https://github.com/kashusagar6-dev/kali-nagin/releases/download/v1.0/kali-nagin-reel-v4.mp4
 
-## Credit
-Based on **Reel-Recreate by Vineet** ([@thisis.vineet](https://www.instagram.com/thisis.vineet/)), MIT License — dekho `LICENSE` file. Kali Nagin UI/design aur naam hamara hai; engine ka credit asli banane wale ko.
+> Video na chale to [Releases](https://github.com/kashusagar6-dev/kali-nagin/releases/latest) se download karke dekho.
+
+---
+
+## 📸 Screenshots
+
+| Tool Home | Loading |
+|---|---|
+| ![Home](docs/screenshots/1-home.jpg) | ![Loading](docs/screenshots/2-loading.jpg) |
+
+| 100% Complete | Template + Export Buttons |
+|---|---|
+| ![100% Complete](docs/screenshots/3-complete-100.jpg) | ![Template](docs/screenshots/4-template-export.jpg) |
+
+<p align="center"><img src="docs/screenshots/5-edit-now.jpg" alt="Edit Now" width="80%"></p>
+<p align="center"><b>Edit Now</b> — apni video/photo replace karo, text badlo</p>
+
+---
+
+## ✨ Features
+
+- 🔗 **Reel link paste karo** — Instagram / YouTube reel ka link, ya apni video file
+- ✂️ **Har cut, har text, har timing** — poori reel padh kar editable template
+- 🎞️ **Export sab ke liye** — VN, Premiere Pro, After Effects, DaVinci Resolve (aur CapCut pack)
+- 🖊️ **Edit Now window** — clip replace, text badlo, colour/size, preview
+- 📊 **Premium loading** — percentage ke saath step-by-step progress
+- 🐍 **Kali Nagin design** — dark emerald + gold
+
+---
+
+## 🚀 Setup (Windows)
+
+### Step 1 — Download
+[Releases](https://github.com/kashusagar6-dev/kali-nagin/releases/latest) se **Kali-Nagin.zip** download karo.
+
+### Step 2 — Extract
+ZIP par right-click → **Extract All** → `kali-nagin` folder kholo.
+
+### Step 3 — PowerShell kholo
+Folder ke upar **address bar** mein ye likho aur Enter dabao:
+
+```
+powershell
+```
+
+### Step 4 — Ye command copy-paste karo
+
+```
+powershell -ExecutionPolicy Bypass -File .\KaliNagin.ps1
+```
+
+### Step 5 — Install, phir Start
+- Pehli baar **Install** dabao, 100% hone do
+- Phir **Start** dabao — browser mein tool khulega:
+
+```
+http://127.0.0.1:8080
+```
+
+### Step 6 — API key lagao (neeche dekho) 👇
+
+### Step 7 — Reel link paste karo, template pao! 🔥
+
+📄 **Poori step-by-step guide screenshot ke saath:** [Kali-Nagin-Setup-Guide.pdf](https://github.com/kashusagar6-dev/kali-nagin/releases/download/v1.0/Kali-Nagin-Setup-Guide.pdf)
+
+---
+
+## 🔑 API Key kahan se laani hai?
+
+Tool ko AI ke liye tumhari **apni free Gemini API key** chahiye.
+
+1. Google par search karo: `Google AI Studio API key`
+2. Ya seedha ye website kholo:
+
+```
+https://aistudio.google.com/apikey
+```
+
+3. Apne Google account se sign in karo
+4. **Create API key** dabao → key **COPY** karo
+5. Tool mein Settings/API key wali jagah **paste** karo
+6. Model ye chuno aur Save karo:
+
+```
+gemini-2.5-flash
+```
+
+> ⚠️ **WARNING:** API key kabhi kisi ko mat bhejo — na comment mein, na DM mein. Key sirf tumhari hai.
+
+---
+
+## ❓ Aam problems
+
+| Problem | Ilaaj |
+|---|---|
+| Purani UI dikh rahi hai | Browser mein `Ctrl + F5` dabao |
+| Page nahi khul raha | Tool band karke dobara **Start** karo |
+| API key error | Nayi key banao aur dobara paste karo |
+| Model error / 404 | Model `gemini-2.5-flash` hi rakho |
+
+---
+
+## 📱 Hamare Channels
+
+- 📸 Instagram: [@shanir.ai](https://www.instagram.com/shanir.ai)
+- ▶️ YouTube: [@JavaGoat9](https://www.youtube.com/@JavaGoat9)
+- ✈️ Telegram: [@shaniraii](https://t.me/shaniraii)
+
+Follow kar lo, aise hi kamaal ke tool aate rahenge! ❤️
+
+---
+
+## 🙏 Credit
+
+Based on [Reel-Recreate](https://github.com/Vineetkumar19/Reel-Recreate) by Vineet (MIT License).
+Kali Nagin design, launcher, export packs aur Edit Now improvements by **Nirbhay Sharma** ([@shanir.ai](https://www.instagram.com/shanir.ai)).
+
+## 📜 License
+
+MIT — dekho [LICENSE](LICENSE).
