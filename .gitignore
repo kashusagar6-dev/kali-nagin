@@ -12,3 +12,6 @@ plans/
 guide/
 make_github_folder.py
 signing/
+
+.kali-nagin-installed
+kali-nagin-install.log*

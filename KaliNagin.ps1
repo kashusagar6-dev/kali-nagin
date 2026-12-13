@@ -1,0 +1,139 @@
+# Kali Nagin - Reel Recreate Tool (Windows launcher)
+# Chalao:  powershell -ExecutionPolicy Bypass -File KaliNagin.ps1
+# Pehli baar Install aayega, uske baad hamesha Start / Exit.
+
+$ErrorActionPreference = 'Stop'
+$Here = if ($PSCommandPath) { Split-Path -Parent $PSCommandPath } else { (Get-Location).Path }
+$Marker = Join-Path $Here '.kali-nagin-installed'
+$LogFile = Join-Path $Here 'kali-nagin-install.log'
+$env:Path = "$HOME\.local\bin;$env:Path"
+
+function Show-Banner {
+    Clear-Host
+    Write-Host ''
+    Write-Host '  ██╗  ██╗ █████╗ ██╗     ██╗    ███╗   ██╗ █████╗  ██████╗ ██╗███╗   ██╗' -ForegroundColor Green
+    Write-Host '  ██║ ██╔╝██╔══██╗██║     ██║    ████╗  ██║██╔══██╗██╔════╝ ██║████╗  ██║' -ForegroundColor Green
+    Write-Host '  █████╔╝ ███████║██║     ██║    ██╔██╗ ██║███████║██║  ███╗██║██╔██╗ ██║' -ForegroundColor DarkGreen
+    Write-Host '  ██╔═██╗ ██╔══██║██║     ██║    ██║╚██╗██║██╔══██║██║   ██║██║██║╚██╗██║' -ForegroundColor DarkGreen
+    Write-Host '  ██║  ██╗██║  ██║███████╗██║    ██║ ╚████║██║  ██║╚██████╔╝██║██║ ╚████║' -ForegroundColor Yellow
+    Write-Host '  ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝    ╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚═╝╚═╝  ╚═══╝' -ForegroundColor Yellow
+    Write-Host ''
+    Write-Host '              Reel Recreate Tool  |  Instagram @shanir.ai' -ForegroundColor DarkYellow
+    Write-Host '              YouTube @JavaGoat9   |  Telegram @shaniraii' -ForegroundColor DarkYellow
+    Write-Host ''
+}
+
+function Show-Loading {
+    $frames = @('|', '/', '-', '\')
+    for ($i = 0; $i -lt 12; $i++) {
+        Write-Host -NoNewline ("`r  Loading... " + $frames[$i % 4] + '   ')
+        Start-Sleep -Milliseconds 90
+    }
+    Write-Host -NoNewline "`r                     `r"
+}
+
+function Get-AppExe {
+    $cmd = Get-Command reel-recreate -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    if (Get-Command uv -ErrorAction SilentlyContinue) {
+        try {
+            $bin = (uv tool dir --bin 2>$null | Select-Object -First 1)
+            if ($bin) {
+                $exe = Join-Path $bin.Trim() 'reel-recreate.exe'
+                if (Test-Path -LiteralPath $exe) { return $exe }
+            }
+        } catch { }
+    }
+    return $null
+}
+
+function Test-Installed {
+    if (Test-Path -LiteralPath $Marker) { return $true }
+    if (Get-AppExe) {
+        # Pehle se install hai (purane tareeke se) - marker bana do, Install dobara nahi aayega.
+        Set-Content -LiteralPath $Marker -Value (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') -Encoding ASCII
+        return $true
+    }
+    return $false
+}
+
+function Invoke-Install {
+    Show-Banner
+    Write-Host '  Install ho raha hai... thoda time lagega, window band mat karo.' -ForegroundColor Cyan
+    Write-Host ''
+    $env:REEL_RECREATE_NO_START = '1'
+    $installScript = Join-Path $Here 'install.ps1'
+    $proc = Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$installScript`"") `
+        -RedirectStandardOutput $LogFile -RedirectStandardError "$LogFile.err" -PassThru -NoNewWindow
+    $steps = @('Installer taiyaar ho raha hai', 'Python aur tool download ho raha hai', 'Packages install ho rahe hain', 'FFmpeg setup ho raha hai', 'Aakhri check chal raha hai')
+    $start = Get-Date
+    while (-not $proc.HasExited) {
+        $elapsed = ((Get-Date) - $start).TotalSeconds
+        $pct = [Math]::Min(95, [int]($elapsed / 2))
+        $step = $steps[[Math]::Min($steps.Count - 1, [int]($pct / 20))]
+        $bar = ('#' * [int]($pct / 5)).PadRight(20, '-')
+        Write-Host -NoNewline ("`r  [$bar] $pct%  $step...        ")
+        Start-Sleep -Milliseconds 500
+        $proc.Refresh()
+    }
+    Write-Host -NoNewline "`r                                                              `r"
+    if ($proc.ExitCode -eq 0 -and (Get-AppExe)) {
+        Set-Content -LiteralPath $Marker -Value (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') -Encoding ASCII
+        Write-Host '  [####################] 100%  Install ho gaya!' -ForegroundColor Green
+        Write-Host ''
+        Start-Sleep -Seconds 1
+        return $true
+    }
+    Write-Host '  Install pura nahi hua. Internet check karke dobara try karo.' -ForegroundColor Red
+    Write-Host "  Details is file mein hain: $LogFile" -ForegroundColor DarkGray
+    Write-Host ''
+    Read-Host '  Enter dabao'
+    return $false
+}
+
+function Invoke-Start {
+    Show-Banner
+    $app = Get-AppExe
+    if (-not $app) {
+        Write-Host '  Tool nahi mila. Install dobara chalana padega.' -ForegroundColor Red
+        if (Test-Path -LiteralPath $Marker) { Remove-Item -LiteralPath $Marker -Force }
+        Start-Sleep -Seconds 2
+        return
+    }
+    Write-Host '  Kali Nagin chal raha hai...' -ForegroundColor Green
+    Write-Host '  Browser mein khulega: http://127.0.0.1:8990' -ForegroundColor Cyan
+    Write-Host '  Band karne ke liye is window mein Ctrl+C dabao.' -ForegroundColor DarkGray
+    Write-Host ''
+    & $app
+}
+
+# ---- Main menu ----
+Show-Banner
+Show-Loading
+while ($true) {
+    Show-Banner
+    if (Test-Installed) {
+        Write-Host '   [1]  Start' -ForegroundColor Green
+        Write-Host '   [2]  Exit' -ForegroundColor Gray
+        Write-Host ''
+        $choice = Read-Host '  Number likhkar Enter dabao'
+        if ($choice -eq '1') { Invoke-Start; break }
+        elseif ($choice -eq '2') { break }
+        else { Write-Host '  Sirf 1 ya 2 likho.' -ForegroundColor Yellow; Start-Sleep -Seconds 1 }
+    } else {
+        Write-Host '   [1]  Install' -ForegroundColor Green
+        Write-Host '   [2]  Exit' -ForegroundColor Gray
+        Write-Host ''
+        $choice = Read-Host '  Number likhkar Enter dabao'
+        if ($choice -eq '1') {
+            if (Invoke-Install) {
+                # Install ke baad seedha Start wala menu aayega.
+                continue
+            }
+        }
+        elseif ($choice -eq '2') { break }
+        else { Write-Host '  Sirf 1 ya 2 likho.' -ForegroundColor Yellow; Start-Sleep -Seconds 1 }
+    }
+}
+Clear-Host
+Write-Host 'Kali Nagin band ho gaya. Phir milenge!' -ForegroundColor Green
