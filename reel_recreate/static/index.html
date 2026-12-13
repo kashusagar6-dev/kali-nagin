@@ -10,23 +10,44 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/"><img src="/logo.png" alt="Kali Nagin" width="38" height="38"><span>Kali Nagin <small>Reel Recreate Tool</small></span></a>
+  <a class="brand" href="/">
+    <img src="/logo.png" alt="Kali Nagin logo" width="52" height="52">
+    <span class="brand-text"><b><span class="g">Kali</span> <span class="y">Nagin</span></b><small>Reel Recreate Tool</small></span>
+  </a>
+  <nav class="hnav">
+    <a href="#startPanel">Home</a>
+    <a href="#templates">Templates</a>
+    <a href="#channels">Channels</a>
+    <span class="pro-badge">PRO</span>
+  </nav>
   <button id="aiButton" type="button"><span class="dot"></span><span id="aiName">AI model</span></button>
 </header>
 
 <main>
+  <section class="hero">
+    <img class="hero-logo" src="/logo.png" alt="" width="96" height="96">
+    <h1>Reel ka link daalo, <em>editable template</em> pao</h1>
+    <p>Instagram ya YouTube reel ka link daalo — Kali Nagin usi ke cuts, text aur timing ke saath
+       Premiere / CapCut / VN ke liye taiyaar template bana degi. Phir apne clips daalo, reel taiyaar.</p>
+  </section>
+
   <section id="startPanel" class="panel">
-    <h1>Reel ka link daalo, template pao</h1>
+    <h2 class="panel-title">Template banao</h2>
+    <p class="sub">Reel ka link paste karo, ya apni video file choose karo.</p>
     <form id="linkForm" class="row">
       <input id="link" type="url" inputmode="url" autocomplete="off" aria-label="Reel link" placeholder="Paste an Instagram or YouTube link">
-      <button class="primary" type="submit">Recreate</button>
+      <button class="primary big" type="submit">Recreate</button>
     </form>
     <label id="drop" class="drop"><input id="file" type="file" accept=".mp4,.mov,.m4v,.webm,.mkv,video/*"><span>or <b>choose a video</b>, or drop it here</span></label>
+    <p class="note">AI key sirf tumhare computer par rehti hai. Model default <b>gemini-2.5-flash</b> set hai.</p>
   </section>
 
   <section id="workPanel" class="panel" hidden>
     <div class="head"><h2 id="workTitle" aria-live="polite"></h2><button id="stop" type="button">Stop</button></div>
-    <div class="counts"><span id="workCount"></span><span id="workTime"></span></div>
+    <div class="proc-top">
+      <div class="pct" id="bigPct">0%</div>
+      <div class="proc-meta"><span id="workCount"></span><br><span id="workTime"></span></div>
+    </div>
     <div class="bar whole"><span id="wholeFill" class="fill"></span></div>
     <ol id="stages"></ol>
   </section>
@@ -40,20 +61,85 @@
   <section id="result" class="panel" hidden>
     <div class="head"><h2>Kali Nagin <small>template taiyaar</small></h2><button id="openFolder" type="button">Open folder</button></div>
     <video id="video" playsinline controls preload="metadata"></video>
-    <div class="export"><span>Export to</span><div id="resultApps" class="apps"></div></div>
+    <div class="export"><span>Export to</span><div id="resultApps" class="apps"></div>
+      <button id="editNowResult" class="editnow" type="button">Edit Now</button>
+    </div>
     <div id="fontBox" class="fonts" hidden><span id="fontText"></span><button id="checkFont" type="button">Check again</button></div>
   </section>
 
   <section id="templates" class="panel" hidden></section>
 
+  <div class="sec-head" id="channels">
+    <h3>Hamare Channels</h3><span>follow kar lo, naye templates yahin milenge</span>
+  </div>
+  <div class="channels">
+    <a class="chan" href="https://www.instagram.com/shanir.ai" target="_blank" rel="noreferrer">
+      <span class="ic ig"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="#fff" stroke="none"/></svg></span>
+      <span><h4>Instagram</h4><p>@shanir.ai</p></span><span class="go">↗</span>
+    </a>
+    <a class="chan" href="https://www.youtube.com/@JavaGoat9" target="_blank" rel="noreferrer">
+      <span class="ic yt"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12Z"/></svg></span>
+      <span><h4>YouTube</h4><p>@JavaGoat9</p></span><span class="go">↗</span>
+    </a>
+    <a class="chan" href="https://t.me/shaniraii" target="_blank" rel="noreferrer">
+      <span class="ic tg"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.2 3.2 11.8c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.9Z"/></svg></span>
+      <span><h4>Telegram</h4><p>@shaniraii</p></span><span class="go">↗</span>
+    </a>
+  </div>
+
   <dialog id="preview" aria-labelledby="previewName">
     <div class="head"><h2 id="previewName"></h2><button id="previewClose" type="button">Close</button></div>
     <video id="previewVideo" playsinline controls></video>
   </dialog>
+
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="head"><h2 id="editorTitle">Edit Now — <span id="editorName"></span></h2><button id="editorClose" type="button">Close</button></div>
+    <div class="ed-grid">
+      <div class="ed-preview">
+        <div class="ed-stage">
+          <video id="editorVideo" playsinline controls loop></video>
+          <div id="editorTextOverlay" class="ed-overlay"></div>
+        </div>
+        <p class="note">Preview mein template video chalegi. Neeche timeline se clip chuno, apni video/photo se replace karo, text badlo.</p>
+      </div>
+      <div class="ed-side">
+        <label>Chuna hua clip
+          <input id="editorClipName" type="text" readonly value="Clip 1">
+        </label>
+        <label>Apni video / photo se replace karo
+          <input id="editorReplace" type="file" accept="video/*,image/*">
+        </label>
+        <label>Clip ka text (screen par dikhega)
+          <textarea id="editorClipText" rows="2" placeholder="Yahan apna text likho…"></textarea>
+        </label>
+        <div class="two">
+          <label>Text colour
+            <input type="color" id="editorTextColor" value="#ffffff">
+          </label>
+          <label>Text size · <span id="editorTextSizeLbl">30</span>px
+            <input type="range" id="editorTextSize" min="16" max="56" value="30">
+          </label>
+        </div>
+        <p class="note">Ye online editing window hai — replace aur text yahin preview hoga.
+           Final reel ke liye template ko Premiere / CapCut / VN mein kholo, wahan asli cuts aur awaaz milegi.</p>
+      </div>
+    </div>
+    <div class="timeline">
+      <h4>Timeline — clip par click karke chuno, phir replace karo</h4>
+      <div class="tl-grid" id="editorTimeline"></div>
+    </div>
+  </dialog>
+
   <p id="toast" role="status" hidden></p>
 </main>
 
-<footer>Kali Nagin · <a href="https://www.instagram.com/shanir.ai" target="_blank" rel="noreferrer">Instagram @shanir.ai</a> · <a href="https://www.youtube.com/@JavaGoat9" target="_blank" rel="noreferrer">YouTube @JavaGoat9</a> · <a href="https://t.me/shaniraii" target="_blank" rel="noreferrer">Telegram @shaniraii</a><br><small>Based on Reel-Recreate by Vineet (MIT License)</small></footer>
+<footer>
+  <img class="foot-logo" src="/logo.png" alt="" width="56" height="56">
+  Kali Nagin · <a href="https://www.instagram.com/shanir.ai" target="_blank" rel="noreferrer">Instagram @shanir.ai</a> ·
+  <a href="https://www.youtube.com/@JavaGoat9" target="_blank" rel="noreferrer">YouTube @JavaGoat9</a> ·
+  <a href="https://t.me/shaniraii" target="_blank" rel="noreferrer">Telegram @shaniraii</a><br>
+  <small>Based on Reel-Recreate by Vineet (MIT License)</small>
+</footer>
 
 <dialog id="settings" aria-labelledby="settingsTitle">
   <form id="settingsForm" method="dialog">

@@ -58,7 +58,9 @@ function steps(title, at, share, times, seconds, running) {
   const names = Object.values(STEPS), keys = Object.keys(STEPS), total = names.length;
   $('workPanel').hidden = false;
   $('workTitle').textContent = title;
-  $('workCount').textContent = Math.round((at + (share || 0)) / total * 100) + '% · ' + `${at}/${total} steps done` + (at < total ? ` · ${total - at} left` : '');
+  const pct = Math.round((at + (share || 0)) / total * 100);
+  $('bigPct').textContent = pct + '%';
+  $('workCount').textContent = pct + '% · ' + `${at}/${total} steps done` + (at < total ? ` · ${total - at} left` : '');
   $('workTime').textContent = seconds == null ? '' : (running ? 'Elapsed ' : 'Took ') + clock(seconds);
   $('wholeFill').style.width = (at + (share || 0)) / total * 100 + '%';
   $('stop').hidden = !running;
@@ -166,14 +168,15 @@ async function templates() {
       cover.loading = 'lazy';
       text.append(el('h3', '', t.name), el('p', '', [t.seconds && +t.seconds.toFixed(1) + 's', t.clips > 1 && t.clips + ' clips'].filter(Boolean).join(' · ')));
       row.append(cover, text, ...t.formats.map(f => {
-        const line = el('div', 'format'), label = el('span', '', f.label), watch = el('button', '', 'Preview'), folder = el('button', '', 'Open folder'), logos = el('div', 'apps');
-        watch.type = folder.type = 'button';
+        const line = el('div', 'format'), label = el('span', '', f.label), watch = el('button', '', 'Preview'), folder = el('button', '', 'Open folder'), logos = el('div', 'apps'), edit = el('button', 'editnow', 'Edit Now');
+        watch.type = folder.type = edit.type = 'button';
         watch.disabled = !f.preview;
         watch.onclick = () => preview(f.id, t.name + (t.formats.length > 1 ? ' · ' + f.label : ''));
         folder.onclick = () => act('/api/open', {name: f.id});
+        edit.onclick = () => openEditor(f.id, t.name, t.clips);
         label.append(el('small', '', f.aspect));
         logos.append(...apps(f.id));
-        line.append(label, watch, folder, logos);
+        line.append(label, watch, folder, logos, edit);
         return line;
       }));
       return row;
@@ -320,4 +323,63 @@ $('forget').onclick = async () => {
     note(e.message, 'bad');
   }
 };
+/* ---- Edit Now: hamari online editing window (client-side preview).
+   Backend waisa hi hai; yahan clip replace + text sirf preview mein dikhta hai. ---- */
+let editorClips = [], editorAt = 0;
+function openEditor(name, title, clips) {
+  const count = Math.max(1, Math.min(60, clips || 8));
+  editorClips = Array.from({length: count}, (_, i) => ({text: '', replaced: ''}));
+  editorAt = 0;
+  $('editorName').textContent = title || name;
+  $('editorVideo').src = '/video/' + encodeURIComponent(name);
+  $('editorTimeline').replaceChildren(...editorClips.map((c, i) => {
+    const b = el('button', 'tl-clip');
+    b.type = 'button';
+    b.append(el('b', '', 'Clip ' + (i + 1)), el('span', 'meta', 'original clip'));
+    b.onclick = () => pickClip(i);
+    return b;
+  }));
+  pickClip(0);
+  $('editor').showModal();
+  $('editorVideo').play().catch(() => {});
+}
+function pickClip(i) {
+  editorAt = i;
+  [...$('editorTimeline').children].forEach((b, j) => b.classList.toggle('sel', j === i));
+  $('editorClipName').value = 'Clip ' + (i + 1);
+  $('editorClipText').value = editorClips[i].text;
+  drawEditorText();
+}
+function drawEditorText() {
+  const o = $('editorTextOverlay');
+  o.textContent = editorClips[editorAt] ? editorClips[editorAt].text : '';
+  o.style.color = $('editorTextColor').value;
+  o.style.fontSize = $('editorTextSize').value + 'px';
+  $('editorTextSizeLbl').textContent = $('editorTextSize').value;
+}
+$('editorClipText').oninput = e => {
+  editorClips[editorAt].text = e.target.value;
+  const meta = $('editorTimeline').children[editorAt].querySelector('.meta');
+  meta.textContent = editorClips[editorAt].replaced || e.target.value || 'original clip';
+  drawEditorText();
+};
+$('editorTextColor').oninput = drawEditorText;
+$('editorTextSize').oninput = drawEditorText;
+$('editorReplace').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  editorClips[editorAt].replaced = 'replace: ' + file.name;
+  const meta = $('editorTimeline').children[editorAt].querySelector('.meta');
+  meta.textContent = editorClips[editorAt].replaced;
+  meta.classList.add('rep');
+  if (file.type.startsWith('video/')) {
+    $('editorVideo').src = URL.createObjectURL(file);
+    $('editorVideo').play().catch(() => {});
+  }
+  say('Clip ' + (editorAt + 1) + ' replace ho gaya: ' + file.name);
+  e.target.value = '';
+};
+$('editorClose').onclick = () => $('editor').close();
+$('editor').onclose = () => { $('editorVideo').pause(); $('editorVideo').removeAttribute('src'); $('editorVideo').load(); };
+$('editNowResult').onclick = () => result && openEditor(result.name, result.name, result.clips);
 refresh();
