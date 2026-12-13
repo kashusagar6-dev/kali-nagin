@@ -118,7 +118,7 @@ function say(text, bad) {
   say.timer = setTimeout(() => { $('toast').hidden = true; }, bad ? 12000 : 6000);
 }
 
-/* The four editor logos. Only Premiere Pro is connected for now. */
+/* The editor logos. Premiere opens directly; the rest build a real pack. */
 function apps(name) {
   return [['premiere', 'Premiere Pro'], ['aftereffects', 'After Effects'], ['resolve', 'DaVinci Resolve'], ['capcut', 'CapCut'], ['vn', 'VN Video Editor']].map(([id, title]) => {
     const button = el('button'), logo = el('img');
@@ -128,11 +128,11 @@ function apps(name) {
     logo.src = 'apps/' + id + '.png';
     logo.alt = '';
     button.append(logo);
-    button.onclick = id !== 'premiere' ? () => say(title + ' is coming soon.') : async () => {
+    button.onclick = async () => {
       button.disabled = true;
-      say('Opening in Premiere Pro…');
+      say(id === 'premiere' ? 'Opening in Premiere Pro…' : title + ' pack ban raha hai…');
       try {
-        say((await call('/api/premiere', {name})).message);
+        say((await call(id === 'premiere' ? '/api/premiere' : '/api/export', {name, app: id})).message);
       } catch (e) {
         say(e.message, true);
       }
@@ -325,13 +325,13 @@ $('forget').onclick = async () => {
 };
 /* ---- Edit Now: hamari online editing window (client-side preview).
    Backend waisa hi hai; yahan clip replace + text sirf preview mein dikhta hai. ---- */
-let editorClips = [], editorAt = 0;
+let editorClips = [], editorAt = 0, editorOriginal = '';
 function openEditor(name, title, clips) {
   const count = Math.max(1, Math.min(60, clips || 8));
-  editorClips = Array.from({length: count}, (_, i) => ({text: '', replaced: ''}));
+  editorClips = Array.from({length: count}, () => ({text: '', replaced: '', url: '', kind: ''}));
   editorAt = 0;
+  editorOriginal = '/video/' + encodeURIComponent(name);
   $('editorName').textContent = title || name;
-  $('editorVideo').src = '/video/' + encodeURIComponent(name);
   $('editorTimeline').replaceChildren(...editorClips.map((c, i) => {
     const b = el('button', 'tl-clip');
     b.type = 'button';
@@ -341,7 +341,19 @@ function openEditor(name, title, clips) {
   }));
   pickClip(0);
   $('editor').showModal();
-  $('editorVideo').play().catch(() => {});
+}
+function showClipMedia() {
+  const c = editorClips[editorAt], video = $('editorVideo'), image = $('editorImage');
+  if (c && c.kind === 'image') {
+    video.pause(); video.hidden = true;
+    image.src = c.url; image.hidden = false;
+  } else {
+    image.hidden = true; image.removeAttribute('src');
+    video.hidden = false;
+    const src = c && c.url ? c.url : editorOriginal;
+    if (video.dataset.src !== src) { video.dataset.src = src; video.src = src; }
+    video.play().catch(() => {});
+  }
 }
 function pickClip(i) {
   editorAt = i;
@@ -349,6 +361,7 @@ function pickClip(i) {
   $('editorClipName').value = 'Clip ' + (i + 1);
   $('editorClipText').value = editorClips[i].text;
   drawEditorText();
+  showClipMedia();
 }
 function drawEditorText() {
   const o = $('editorTextOverlay');
@@ -367,19 +380,44 @@ $('editorTextColor').oninput = drawEditorText;
 $('editorTextSize').oninput = drawEditorText;
 $('editorReplace').onchange = e => {
   const file = e.target.files[0];
-  if (!file) return;
-  editorClips[editorAt].replaced = 'replace: ' + file.name;
-  const meta = $('editorTimeline').children[editorAt].querySelector('.meta');
-  meta.textContent = editorClips[editorAt].replaced;
-  meta.classList.add('rep');
-  if (file.type.startsWith('video/')) {
-    $('editorVideo').src = URL.createObjectURL(file);
-    $('editorVideo').play().catch(() => {});
-  }
-  say('Clip ' + (editorAt + 1) + ' replace ho gaya: ' + file.name);
   e.target.value = '';
+  if (!file) return;
+  const kind = file.type.startsWith('image/') ? 'image' : file.type.startsWith('video/') ? 'video' : '';
+  if (!kind) return say('Sirf video ya photo chuno.', true);
+  const clip = editorClips[editorAt];
+  if (clip.url) URL.revokeObjectURL(clip.url);
+  clip.url = URL.createObjectURL(file);
+  clip.kind = kind;
+  clip.replaced = 'replace: ' + file.name;
+  const box = $('editorTimeline').children[editorAt];
+  const meta = box.querySelector('.meta');
+  meta.textContent = clip.replaced;
+  meta.classList.add('rep');
+  let thumb = box.querySelector('img');
+  if (!thumb) { thumb = el('img'); thumb.alt = ''; box.prepend(thumb); }
+  if (kind === 'image') {
+    thumb.src = clip.url;
+  } else {
+    const probe = document.createElement('video');
+    probe.muted = true; probe.src = clip.url;
+    probe.onloadeddata = () => { probe.currentTime = Math.min(0.5, probe.duration / 2 || 0); };
+    probe.onseeked = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 240; canvas.height = Math.round(240 * probe.videoHeight / (probe.videoWidth || 240)) || 135;
+      canvas.getContext('2d').drawImage(probe, 0, 0, canvas.width, canvas.height);
+      thumb.src = canvas.toDataURL('image/jpeg', 0.8);
+    };
+  }
+  showClipMedia();
+  say('Clip ' + (editorAt + 1) + ' replace ho gaya: ' + file.name);
 };
 $('editorClose').onclick = () => $('editor').close();
-$('editor').onclose = () => { $('editorVideo').pause(); $('editorVideo').removeAttribute('src'); $('editorVideo').load(); };
+$('editor').onclose = () => {
+  $('editorVideo').pause();
+  $('editorVideo').removeAttribute('src');
+  delete $('editorVideo').dataset.src;
+  $('editorVideo').load();
+  editorClips.forEach(c => c.url && URL.revokeObjectURL(c.url));
+};
 $('editNowResult').onclick = () => result && openEditor(result.name, result.name, result.clips);
 refresh();

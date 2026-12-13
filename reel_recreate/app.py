@@ -20,7 +20,7 @@ from urllib.parse import unquote, urlsplit
 
 import keyring
 
-from . import ai, connect, library
+from . import ai, connect, exports, library
 from .jobs import XML, Jobs, cover
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,7 +99,7 @@ def handler(jobs, settings, token, port):
         def send(self, code, body, kind="application/json; charset=utf-8", extra=()):
             self.send_response(code)
             for k, v in (("Content-Type", kind), ("Content-Length", str(len(body))), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
-                         ("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'"), *extra):
+                         ("Content-Security-Policy", "default-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; frame-ancestors 'none'"), *extra):
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
@@ -208,6 +208,11 @@ def handler(jobs, settings, token, port):
                 folder = jobs.folder(d.get("name") or "")
                 names = re.findall(r"<name>([^<]+ - MAIN[^<]*|COMPARE[^<]*)</name>", (folder / XML).read_text("utf-8"))
                 return self.json({"message": connect.send(folder / XML, folder.name, sorted((html.unescape(n) for n in names), key=lambda n: n.startswith("COMPARE")))})
+            elif path == "/api/export":
+                folder = jobs.folder(d.get("name") or "")
+                out, message = exports.export(folder, d.get("app") or "")
+                show_file(out / "texts-and-timing.txt")
+                return self.json({"message": message})
             elif path == "/api/settings":
                 settings.save(d.get("provider") or "", d.get("model") or "", d.get("key"), d.get("url"))
             elif path == "/api/forget":

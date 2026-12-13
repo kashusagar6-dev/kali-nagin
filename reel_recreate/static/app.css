@@ -190,6 +190,9 @@ dialog a{color:var(--gold);margin-left:6px}
 .ed-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px}
 .ed-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
 .ed-stage video{border:0;border-radius:0;max-height:62vh}
+.ed-stage img{width:100%;max-height:62vh;object-fit:contain;display:block;background:#000}
+.ed-stage img[hidden]{display:none}
+.tl-clip img{width:100%;height:64px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block}
 .ed-overlay{position:absolute;left:0;right:0;bottom:12%;padding:0 16px;text-align:center;
   font-weight:800;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85);pointer-events:none;
   overflow-wrap:anywhere;line-height:1.3}
