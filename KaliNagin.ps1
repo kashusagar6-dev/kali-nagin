@@ -5,6 +5,7 @@
 $ErrorActionPreference = 'Stop'
 $Here = if ($PSCommandPath) { Split-Path -Parent $PSCommandPath } else { (Get-Location).Path }
 $Marker = Join-Path $Here '.kali-nagin-installed'
+$Version = '2.0'
 $LogFile = Join-Path $Here 'kali-nagin-install.log'
 $env:Path = "$HOME\.local\bin;$env:Path"
 
@@ -48,11 +49,12 @@ function Get-AppExe {
 }
 
 function Test-Installed {
-    if (Test-Path -LiteralPath $Marker) { return $true }
-    if (Get-AppExe) {
-        # Pehle se install hai (purane tareeke se) - marker bana do, Install dobara nahi aayega.
-        Set-Content -LiteralPath $Marker -Value (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') -Encoding ASCII
-        return $true
+    # Sirf isi version ka marker + uv maujood ho tabhi installed maano.
+    # Naya ZIP aane par version badlega aur Install/Update phir dikhega.
+    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) { return $false }
+    if (Test-Path -LiteralPath $Marker) {
+        $v = (Get-Content -LiteralPath $Marker -Raw -ErrorAction SilentlyContinue)
+        if ($v -and $v.Trim().StartsWith($Version)) { return $true }
     }
     return $false
 }
@@ -77,8 +79,8 @@ function Invoke-Install {
         $proc.Refresh()
     }
     Write-Host -NoNewline "`r                                                              `r"
-    if ($proc.ExitCode -eq 0 -and (Get-AppExe)) {
-        Set-Content -LiteralPath $Marker -Value (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') -Encoding ASCII
+    if ($proc.ExitCode -eq 0 -and (Get-Command uv -ErrorAction SilentlyContinue)) {
+        Set-Content -LiteralPath $Marker -Value ($Version + ' ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding ASCII
         Write-Host '  [####################] 100%  Install ho gaya!' -ForegroundColor Green
         Write-Host ''
         Start-Sleep -Seconds 1
@@ -93,18 +95,21 @@ function Invoke-Install {
 
 function Invoke-Start {
     Show-Banner
-    $app = Get-AppExe
-    if (-not $app) {
-        Write-Host '  Tool nahi mila. Install dobara chalana padega.' -ForegroundColor Red
+    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
+        Write-Host '  uv nahi mila. Install dobara chalana padega.' -ForegroundColor Red
         if (Test-Path -LiteralPath $Marker) { Remove-Item -LiteralPath $Marker -Force }
         Start-Sleep -Seconds 2
         return
     }
     Write-Host '  Kali Nagin chal raha hai...' -ForegroundColor Green
-    Write-Host '  Browser mein khulega: http://127.0.0.1:8990' -ForegroundColor Cyan
+    Write-Host '  Browser mein khulega: http://127.0.0.1:8080' -ForegroundColor Cyan
     Write-Host '  Band karne ke liye is window mein Ctrl+C dabao.' -ForegroundColor DarkGray
     Write-Host ''
-    & $app
+    # Hamesha ISI folder se chalao taaki nayi Kali Nagin UI hi serve ho,
+    # purani installed copy kabhi nahi.
+    Push-Location $Here
+    try { & uv run --project $Here reel-recreate --port 8080 }
+    finally { Pop-Location }
 }
 
 # ---- Main menu ----

@@ -25,7 +25,7 @@ Python/FFmpeg alag se install nahi karna padta.
    ```
 4. **KALI NAGIN** banner aayega. Pehli baar **[1] Install** dabao — saaf screen par percentage ke saath install hoga, faltu logs nahi dikhenge
 5. Install sirf ek baar hoga. Uske baad har baar seedha **[1] Start / [2] Exit** aayega
-6. **Start** dabate hi tool browser mein khulega: `http://127.0.0.1:8990`
+6. **Start** dabate hi tool browser mein khulega: `http://127.0.0.1:8080`
 7. Settings mein apni AI key daalo (Gemini key: aistudio.google.com → Get API key), model `gemini-2.5-flash` rakho
 8. Reel link daalo → **Recreate** → template taiyaar → Premiere/VN/CapCut mein kholo
 
